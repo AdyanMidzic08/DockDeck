@@ -1,0 +1,43 @@
+# Secrets (DB-Zugangsdaten, JWT-Secret)
+.env
+.env.*
+!.env.example
+
+# JWT-Schlüssel
+*.pem
+*.key
+
+# Go
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+go.work
+go.work.sum
+/Backend/bin/
+/Backend/tmp/
+
+# Vue / Vite
+node_modules/
+dist/
+dist-ssr/
+coverage/
+*.local
+*.tsbuildinfo
+
+# MySQL: lokale Daten und Dumps (Migrationen *.sql bleiben versioniert)
+/mysql-data/
+*.dump
+*.sql.gz
+
+# Logs
+*.log
+
+# Editor / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
