@@ -6,11 +6,13 @@ import (
 	"net/http"
 
 	"DockDeck/backend/internal/docker"
+	"DockDeck/backend/internal/store"
 )
 
-func NewRouter(dockerClient *docker.Client) http.Handler {
+func NewRouter(dockerClient *docker.Client, userStore *store.Store) http.Handler {
 	router := http.NewServeMux()
 	router.HandleFunc("GET /api/containers", handleListContainers(dockerClient))
+	router.HandleFunc("POST /api/login", handleLogin(userStore))
 
 	return router
 }
