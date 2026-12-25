@@ -4,6 +4,7 @@ import (
 	"context"
 	"log"
 	"net/http"
+	"os"
 
 	"DockDeck/backend/internal/api"
 	"DockDeck/backend/internal/docker"
@@ -22,6 +23,11 @@ func main() {
 	}
 
 	router := api.NewRouter(dockerClient, userStore)
-	log.Println("server is starting on http://127.0.0.1:8080/api/containers")
-	log.Fatal(http.ListenAndServe("127.0.0.1:8080", router))
+	listenAddress := os.Getenv("LISTEN_ADDRESS")
+	if listenAddress == "" {
+		listenAddress = "127.0.0.1:8080"
+	}
+
+	log.Printf("server is listening on %s", listenAddress)
+	log.Fatal(http.ListenAndServe(listenAddress, router))
 }
