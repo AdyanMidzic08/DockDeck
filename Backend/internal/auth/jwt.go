@@ -1,88 +1,64 @@
-package internal
-
-package internal
+package auth
 
 import (
-	"go/token"
+	"errors"
+	"fmt"
+	"os"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
 )
 
-var secretKey = []byte("secretKey")
+const minimumSecretKeyLength = 32
 
-func createToken(username string) (string, error) {
+func loadSecretKey() ([]byte, error) {
+	secretKey := []byte(os.Getenv("JWT_SECRET"))
+	if len(secretKey) < minimumSecretKeyLength {
+		return nil, errors.New("JWT_SECRET must be at least 32 bytes long")
+	}
+
+	return secretKey, nil
+}
+
+func CreateToken(username string) (string, error) {
+	secretKey, err := loadSecretKey()
+	if err != nil {
+		return "", fmt.Errorf("load secret key: %w", err)
+	}
+
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256,
 		jwt.MapClaims{
 			"username": username,
-			"exp": time.Now().Add(time.Hour * 24).Unix(),
+			"exp":      time.Now().Add(time.Hour * 24).Unix(),
 		})
 
 	tokenString, err := token.SignedString(secretKey)
-
 	if err != nil {
-		return "", err
+		return "", fmt.Errorf("sign token: %w", err)
 	}
 
 	return tokenString, nil
 }
 
-func verifyToken(tokenString string) error {
-   token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
-      return secretKey, nil
-   })
-  
-   if err != nil {
-      return err
-   }
-  
-   if !token.Valid {
-      return fmt.Errorf("invalid token")
-   }
-  
-   return nil
+func VerifyToken(tokenString string) error {
+	secretKey, err := loadSecretKey()
+	if err != nil {
+		return fmt.Errorf("load secret key: %w", err)
+	}
+
+	returnSecretKey := func(token *jwt.Token) (any, error) {
+		return secretKey, nil
+	}
+
+	_, err = jwt.Parse(
+		tokenString,
+		returnSecretKey,
+		jwt.WithValidMethods([]string{"HS256"}),
+		jwt.WithExpirationRequired(),
+	)
+	if err != nil {
+		return fmt.Errorf("verify token: %w", err)
+	}
+
+	return nil
 }
-
-/*func LoginHandler(w http.ResponseWriter, r *http.Request) {
-  w.Header().Set("Content-Type", "application/json")
- 
-  var u User
-  json.NewDecoder(r.Body).Decode(&u)
-  fmt.Printf("The user request value %v", u)
-  
-  if u.Username == "Chek" && u.Password == "123456" {
-    tokenString, err := CreateToken(u.Username)
-    if err != nil {
-       w.WriteHeader(http.StatusInternalServerError)
-       fmt.Errorf("No username found")
-     }
-    w.WriteHeader(http.StatusOK)
-    fmt.Fprint(w, tokenString)
-    return
-  } else {
-    w.WriteHeader(http.StatusUnauthorized)
-    fmt.Fprint(w, "Invalid credentials")
-  }
-}
-
-func ProtectedHandler(w http.ResponseWriter, r *http.Request) {
-  w.Header().Set("Content-Type", "application/json")
-  tokenString := r.Header.Get("Authorization")
-  if tokenString == "" {
-    w.WriteHeader(http.StatusUnauthorized)
-    fmt.Fprint(w, "Missing authorization header")
-    return
-  }
-  tokenString = tokenString[len("Bearer "):]
-  
-  err := verifyToken(tokenString)
-  if err != nil {
-    w.WriteHeader(http.StatusUnauthorized)
-    fmt.Fprint(w, "Invalid token")
-    return
-  }
-  
-  fmt.Fprint(w, "Welcome to the the protected area")
-  
-}*/
-
