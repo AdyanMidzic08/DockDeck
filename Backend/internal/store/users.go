@@ -39,3 +39,22 @@ func (store *Store) FindUserByUsername(ctx context.Context, username string) (Us
 
 	return user, nil
 }
+
+func (store *Store) CreateUser(ctx context.Context, username string, passwordHash string) error {
+	query := `
+		INSERT INTO users (
+		  username,
+		  password_hash
+		)
+		VALUES (
+		  ?,
+		  ?
+		);`
+
+	_, err := store.database.ExecContext(ctx, query, username, passwordHash)
+	if err != nil {
+		return fmt.Errorf("create user: %w", err)
+	}
+
+	return nil
+}

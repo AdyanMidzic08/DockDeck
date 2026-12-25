@@ -36,7 +36,7 @@ func requestContainerList(t *testing.T, dockerStatusCode int, dockerResponseBody
 
 	responseRecorder := httptest.NewRecorder()
 	request := httptest.NewRequest(http.MethodGet, "/api/containers", nil)
-	NewRouter(dockerClient).ServeHTTP(responseRecorder, request)
+	NewRouter(dockerClient, nil).ServeHTTP(responseRecorder, request)
 
 	return responseRecorder
 }
