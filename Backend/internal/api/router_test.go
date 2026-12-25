@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"DockDeck/backend/internal/auth"
 	"DockDeck/backend/internal/docker"
 )
 
@@ -29,6 +30,12 @@ func requestContainerList(t *testing.T, dockerStatusCode int, dockerResponseBody
 	t.Setenv("DOCKER_API_VERSION", "1.54")
 	t.Setenv("DOCKER_CERT_PATH", "")
 
+	t.Setenv("JWT_SECRET", "test-secret-key-with-at-least-32-bytes")
+	tokenString, err := auth.CreateToken("adyan")
+	if err != nil {
+		t.Fatal(err)
+	}
+
 	dockerClient, err := docker.NewClient()
 	if err != nil {
 		t.Fatal(err)
@@ -36,6 +43,7 @@ func requestContainerList(t *testing.T, dockerStatusCode int, dockerResponseBody
 
 	responseRecorder := httptest.NewRecorder()
 	request := httptest.NewRequest(http.MethodGet, "/api/containers", nil)
+	request.Header.Set("Authorization", "Bearer "+tokenString)
 	NewRouter(dockerClient, nil).ServeHTTP(responseRecorder, request)
 
 	return responseRecorder
@@ -65,5 +73,20 @@ func TestListContainersWithDockerError(t *testing.T) {
 	}
 	if strings.Contains(responseRecorder.Body.String(), "secret detail") {
 		t.Fatal("docker error is exposed to the user")
+	}
+}
+
+func TestListContainersWithoutValidToken(t *testing.T) {
+	t.Setenv("JWT_SECRET", "test-secret-key-with-at-least-32-bytes")
+
+	for _, authorizationHeader := range []string{"", "Bearer invalid", "invalid"} {
+		responseRecorder := httptest.NewRecorder()
+		request := httptest.NewRequest(http.MethodGet, "/api/containers", nil)
+		request.Header.Set("Authorization", authorizationHeader)
+		NewRouter(nil, nil).ServeHTTP(responseRecorder, request)
+
+		if responseRecorder.Code != http.StatusUnauthorized {
+			t.Errorf("header %q: got %d", authorizationHeader, responseRecorder.Code)
+		}
 	}
 }
