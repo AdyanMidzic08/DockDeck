@@ -11,7 +11,7 @@ import (
 
 func NewRouter(dockerClient *docker.Client, userStore *store.Store) http.Handler {
 	router := http.NewServeMux()
-	router.HandleFunc("GET /api/containers", handleListContainers(dockerClient))
+	router.HandleFunc("GET /api/containers", requireToken(handleListContainers(dockerClient)))
 	router.HandleFunc("POST /api/login", handleLogin(userStore))
 
 	return router
