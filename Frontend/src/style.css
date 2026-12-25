@@ -1,1 +1,81 @@
 @import "tailwindcss";
+@import "@fontsource/barlow/400.css";
+@import "@fontsource/barlow/600.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+
+:root {
+  color-scheme: light;
+  --bg: #e9eef2;
+  --surface: #ffffff;
+  --text: #4a5c6d;
+  --text-h: #10263b;
+  --border: #c9d4dd;
+  --border-strong: #6f8394;
+  --accent: #0a5a9c;
+  --accent-hover: #084a81;
+  --accent-bg: rgb(10 90 156 / 12%);
+  --on-accent: #ffffff;
+  --status-running: #1e7a46;
+  --status-restarting: #8f5600;
+  --status-unhealthy: #b42318;
+  --status-exited: #5e6e7d;
+  --rib: rgb(16 38 59 / 22%);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e1b28;
+  --surface: #172a3b;
+  --text: #a3b5c5;
+  --text-h: #edf3f8;
+  --border: #2c4358;
+  --border-strong: #6c879e;
+  --accent: #6db5f2;
+  --accent-hover: #93c9f7;
+  --accent-bg: rgb(109 181 242 / 16%);
+  --on-accent: #0e1b28;
+  --status-running: #5cc98a;
+  --status-restarting: #e5ac4d;
+  --status-unhealthy: #ff8a7a;
+  --status-exited: #94a6b6;
+  --rib: rgb(14 27 40 / 32%);
+}
+
+@theme inline {
+  --font-sans: "Barlow", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+  --color-page: var(--bg);
+  --color-surface: var(--surface);
+  --color-muted: var(--text);
+  --color-main: var(--text-h);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-bg);
+  --color-on-accent: var(--on-accent);
+  --color-running: var(--status-running);
+  --color-restarting: var(--status-restarting);
+  --color-unhealthy: var(--status-unhealthy);
+  --color-exited: var(--status-exited);
+}
+
+body {
+  @apply bg-page font-sans text-muted;
+}
+
+.ribbed {
+  background-image: repeating-linear-gradient(90deg, transparent 0 4px, var(--rib) 4px 8px);
+}
+
+.button-primary {
+  @apply cursor-pointer rounded bg-accent px-4 py-2 font-semibold text-on-accent hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-default disabled:opacity-50;
+}
+
+.button-secondary {
+  @apply cursor-pointer rounded border border-line-strong px-4 py-2 font-semibold text-main hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-default disabled:opacity-50;
+}
+
+.text-field {
+  @apply mt-1 block h-12 w-full rounded border border-line-strong bg-surface px-3 text-base font-normal text-main focus:outline-2 focus:outline-accent;
+}

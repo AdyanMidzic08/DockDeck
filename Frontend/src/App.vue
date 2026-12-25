@@ -1,12 +1,23 @@
 <script setup lang="ts">
-import ContainerTable from './components/ContainerTable.vue';
+import { ref } from 'vue'
+import { getToken, logout } from './api/auth'
+import AppHeader from './components/AppHeader.vue'
+import ContainerTable from './components/ContainerTable.vue'
+import LoginForm from './components/LoginForm.vue'
 
-</script>
+const isLoggedIn = ref(getToken() !== null)
 
-<script setup lang="ts">
+function handleLogout() {
+  logout()
+  isLoggedIn.value = false
+}
 </script>
 
 <template>
-    <h1>DeckDock</h1>
-    <ContainerTable/>
+  <LoginForm v-if="!isLoggedIn" @logged-in="isLoggedIn = true" />
+
+  <template v-else>
+    <AppHeader @logout="handleLogout" />
+    <ContainerTable @session-expired="handleLogout" />
+  </template>
 </template>
